@@ -92,38 +92,53 @@ def multiply(a, b):
     return {term: coefficient for term, coefficient in result.items() if coefficient}
 
 
-def polynomial(part):
+def polynomial(part, resolve_root=None):
     kind, value, children = part["kind"], part["value"], part["children"]
     if kind == "atom":
         if value.isdecimal():
             return {(): Fraction(value)} if value != "0" else {}
         return {(value,): Fraction(1)}
     if kind == "binary":
-        left, right = polynomial(children["left"]), polynomial(children["right"])
+        left, right = polynomial(children["left"], resolve_root), polynomial(children["right"], resolve_root)
         if value == "*":
             return multiply(left, right)
         return add(left, right, -1 if value == "-" else 1)
     if kind == "frac":
-        top, bottom = polynomial(children["top"]), polynomial(children["bottom"])
+        top, bottom = polynomial(children["top"], resolve_root), polynomial(children["bottom"], resolve_root)
         if set(bottom) != {()}:
             raise OutsidePolynomial
         return {term: coefficient / bottom[()] for term, coefficient in top.items()}
     if kind == "scripts" and "sub" not in children:
-        exponent = polynomial(children["sup"])
+        exponent = polynomial(children["sup"], resolve_root)
         power = exponent.get((), Fraction(0))
         if set(exponent) - {()} or power.denominator != 1 or not 1 <= power <= 8:
             raise OutsidePolynomial
-        base = polynomial(children["base"])
+        base = polynomial(children["base"], resolve_root)
         result = {(): Fraction(1)}
         for _ in range(int(power)):
             result = multiply(result, base)
         return result
+    if kind == "root":
+        # Without a condition-aware resolver the conservative rule is "unknown".
+        if resolve_root is None:
+            raise OutsidePolynomial
+        return resolve_root(children["body"], resolve_root)
     raise OutsidePolynomial
 
 
-def compare(left, right):
+def compare(left, right, condition=None):
+    has_condition = condition is not None and not (isinstance(condition, str) and not condition.strip())
+    if has_condition:
+        # Validate up front so a malformed condition is rejected even when the
+        # trees are structurally identical; compare_under_condition reuses it.
+        from .conditions import parse_condition
+        parse_condition(condition)
     if signature(left) == signature(right):
         return {"result": "same-structure", "detail": "Same mathematical structure."}
+    if has_condition:
+        # Imported lazily: conditions builds on this module and must not form a cycle.
+        from .conditions import compare_under_condition
+        return compare_under_condition(left, right, condition)
     try:
         first, second = polynomial(left), polynomial(right)
     except OutsidePolynomial:

@@ -77,9 +77,15 @@
           <form id="attach" class="bar">
             <label>Board <select name="board" required></select></label>
             <label>Card title <input name="label" maxlength="70" required></label>
+            <label>Condition at attachment
+              <input name="condition" list="variant-condition-presets" maxlength="40"
+                     placeholder="e.g. x≥0 (optional)" autocomplete="off"
+                     aria-label="Single-variable condition frozen with this classroom example">
+            </label>
             <button type="submit">Add card</button>
             <button id="refresh-boards" type="button">Reload saved boards</button>
           </form>
+          <p class="quiet" id="attach-condition-help">The condition is frozen with the card; later comparison runs can use another condition without changing this example.</p>
         </section>
         <div id="cards"></div>
         <article id="evidence" hidden aria-labelledby="evidence-title">
@@ -182,7 +188,7 @@
           <h3>Compare the attached examples</h3>
           <button id="variant-run" type="button">Compare boards</button>
         </div>
-        <p>Compare exact structure first, then use the standard polynomial rules for supported expressions.</p>
+        <p>Compare exact structure first, then use the standard polynomial rules for supported expressions. Add a single-variable condition to resolve principal square roots such as √(x·x) = |x|; the condition applies to this run only.</p>
         <div id="variant-summary" class="metrics"></div>
         <form id="variant-filters" class="bar">
           <label>Result
@@ -191,9 +197,21 @@
               <option value="same-structure">Same structure</option>
               <option value="equivalent">Equivalent polynomial</option>
               <option value="different">Different polynomial</option>
+              <option value="review">Needs review</option>
               <option value="unknown">Outside comparison scope</option>
             </select>
           </label>
+          <label>Condition
+            <input name="condition" list="variant-condition-presets" maxlength="40" placeholder="e.g. x&lt;0" autocomplete="off" aria-label="Single-variable condition for this comparison run">
+          </label>
+          <datalist id="variant-condition-presets">
+            <option value="x&gt;0"></option>
+            <option value="x&gt;=0"></option>
+            <option value="x&lt;0"></option>
+            <option value="x&lt;=0"></option>
+            <option value="x=0"></option>
+            <option value="x!=0"></option>
+          </datalist>
           <label>Card name <input name="query" type="search" maxlength="72"></label>
         </form>
         <div id="variant-results"></div>

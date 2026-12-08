@@ -54,10 +54,12 @@ def lesson_get(handler, lessons, url):
                                        get("criterion", ""), get("order", "packet")))
     elif len(path) == 2 and path[1] == "variants":
         revision, payload = lessons.bundle(path[0])
-        expected = parse_qs(url.query).get("revision")
+        query = parse_qs(url.query, keep_blank_values=True)
+        expected = query.get("revision")
         if expected is not None and expected != [str(revision)]:
             raise Conflict("Reload the current packet before comparing its boards.")
-        handler.reply(200, variants(payload, revision))
+        condition = query.get("condition", [None])[0]
+        handler.reply(200, variants(payload, revision, condition=condition))
     elif len(path) == 2 and path[1] in {"review.csv", "criteria.csv", "handout.html"}:
         export(handler, lessons, path[0], path[1], url.query)
     else:

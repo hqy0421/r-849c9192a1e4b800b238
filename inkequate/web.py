@@ -97,7 +97,7 @@ def handler_for(reviews):
                     first, second = query.get("left"), query.get("right")
                     if not isinstance(first, str) or not isinstance(second, str):
                         raise ValueError("Choose two saved boards.")
-                    self.reply(200, reviews.compare(first, second))
+                    self.reply(200, reviews.compare(first, second, condition=query.get("condition")))
                 elif len(parts) == 4 and parts[:2] == ["api", "boards"] and parts[3] == "review":
                     edit = self.body()
                     self.reply(200, reviews.revise(parts[2], edit.get("revision"), edit.get("node"),

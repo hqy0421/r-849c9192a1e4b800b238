@@ -372,3 +372,51 @@ tr:last-child th {
   margin-top: .45rem;
   align-items: center;
 }
+
+/* Condition-aware variant verdicts */
+.verdict-cell {
+  display: grid;
+  gap: .15rem;
+}
+.verdict {
+  display: inline-block;
+  justify-self: start;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.verdict-same-structure,
+.verdict-equivalent {
+  color: #1d6b46;
+  background: #e6f2ea;
+}
+.verdict-different {
+  color: #982b20;
+  background: #f7e7e4;
+}
+.verdict-review {
+  color: #8a5a12;
+  background: #faf0dc;
+}
+.verdict-unknown {
+  color: #5b6b66;
+  background: #eef1ec;
+}
+.verdict-detail {
+  color: var(--quiet);
+  font-weight: 400;
+  font-size: .78rem;
+}
+#variant-filters input[name="condition"] {
+  min-width: 11rem;
+}
+#attach input[name="condition"] {
+  min-width: 10rem;
+}
+#attach-condition-help {
+  margin: 0 0 .9rem;
+  max-width: 46rem;
+}

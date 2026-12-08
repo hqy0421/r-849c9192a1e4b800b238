@@ -156,7 +156,9 @@ function showBoard(board, selected = board.tree.id) {
   byId("draft-tools").hidden = true;
   byId("node-tools").hidden = false;
   byId("comparison").hidden = false;
-  byId("compare-result").textContent = "";
+  const compareOutput = byId("compare-result");
+  compareOutput.textContent = "";
+  delete compareOutput.dataset.result;
   byId("revision").textContent = board.title + " · r" + board.revision;
   byId("ink-help").textContent = "Suggestion by " + board.adapter + ". Select any saved stroke to find its owner.";
   paper.classList.add("reviewing");
@@ -255,11 +257,25 @@ typeset.addEventListener("click", event => {
   const group = event.target.closest("[data-node]");
   if (group && !state.busy) selectNode(group.dataset.node);
 });
+function describeComparison(result) {
+  const lines = [result.detail];
+  if (result.condition?.text) lines.push("Condition: " + result.condition.text);
+  if (result.witness) {
+    const w = result.witness;
+    lines.push(`Admissible check: ${w.variable} = ${w.value} → ${w.left} and ${w.right}.`);
+  }
+  if (result.review_required) lines.push("Left for review: no admissible number made both expressions real-valued.");
+  return lines.join(" ");
+}
+
 byId("compare").addEventListener("click", () => act(async () => {
   const other = byId("compare-to").value;
   if (!other) throw new Error("Choose a saved board to compare.");
-  const result = await api("/api/compare", {left: state.board.id, right: other});
-  byId("compare-result").textContent = result.detail + " (r" + result.revisions.join(" and r") + ")";
+  const condition = byId("compare-condition").value.trim();
+  const result = await api("/api/compare", {left: state.board.id, right: other, condition: condition || null});
+  const output = byId("compare-result");
+  output.textContent = describeComparison(result) + " (r" + result.revisions.join(" and r") + ")";
+  output.dataset.result = result.result;
 }));
 
 act(async () => {

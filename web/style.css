@@ -48,6 +48,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .hint { padding: 12px 15px 16px; }
 #comparison { margin-top: 16px; padding: 15px; display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
 #compare-result, #status { display: block; margin-top: 8px; }
+#compare-result[data-result="equivalent"] { color: #1d6b46; font-weight: 650; }
+#compare-result[data-result="different"] { color: #982b20; font-weight: 650; }
+#compare-result[data-result="review"] { color: #8a5a12; font-weight: 650; }
+.condition-field { display: grid; gap: 3px; font-size: 13px; white-space: nowrap; }
+.condition-field input { min-width: 168px; font-weight: 400; }
+.compare-controls { flex-wrap: wrap; row-gap: 8px; }
+#comparison > .hint { flex-basis: 100%; padding: 0; margin: 0; }
 #status.error { color: #982b20; }
 @media (max-width: 820px) {
   .workspace { grid-template-columns: 1fr; }

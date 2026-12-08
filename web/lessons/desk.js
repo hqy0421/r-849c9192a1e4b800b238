@@ -72,10 +72,11 @@ function showCards() {
   const rows = packet.cards.map(card => {
     const open = action(card.label, () => openCard(card.id));
     open.setAttribute("aria-pressed", String(card.id === evidence.card?.id));
-    return [open, card.title, card.board_revision, card.summary.counts.unmarked, card.summary.counts.review];
+    return [open, card.title, card.board_revision, card.condition?.text || "—",
+      card.summary.counts.unmarked, card.summary.counts.review];
   });
   id("cards").replaceChildren(tabular(
-    ["Card", "Saved board", "Board revision", "Unmarked", "Review"], rows, "Board cards",
+    ["Card", "Saved board", "Board revision", "Condition", "Unmarked", "Review"], rows, "Board cards",
     "Attach a saved board to start marking.",
   ));
 }
@@ -201,10 +202,14 @@ async function attachBoard(event) {
   const board = boards.find(item => item.id === attach.elements.board.value);
   if (!packet || !board) return;
   event.submitter.disabled = true;
+  const conditionField = attach.elements.condition;
+  const condition = conditionField ? conditionField.value.trim() : "";
   try {
     await saveEdit({
       action: "attach", board: board.id, board_revision: board.revision, label: attach.elements.label.value,
+      condition,
     }, "Attached the selected board revision.");
+    if (conditionField) conditionField.value = "";
   } catch (error) {
     notice(error.message, true);
   } finally {

@@ -110,10 +110,10 @@ class Reviews:
         else:
             raise ValueError("This correction does not apply to the selected node.")
 
-    def compare(self, first, second):
+    def compare(self, first, second, condition=None):
         with closing(self.connect()) as connection:
             connection.execute("BEGIN")
             left_revision, left = self.load(connection, first)
             right_revision, right = self.load(connection, second)
-        return dict(compare(left["tree"], right["tree"]),
+        return dict(compare(left["tree"], right["tree"], condition=condition),
                     revisions=[left_revision, right_revision])

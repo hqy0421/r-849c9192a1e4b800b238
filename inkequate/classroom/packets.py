@@ -4,6 +4,7 @@ import json
 from uuid import uuid4
 
 from ..boards.review import Conflict
+from ..expression.conditions import parse_condition
 from ..expression.expr import walk
 from .criteria import (
     MAX_CARDS, MAX_PACKET_BYTES, checked_text, identity, mark_distribution, read_criteria,
@@ -79,6 +80,7 @@ class Lessons:
                 "id": card["id"], "label": card["label"],
                 "board_id": card["board_id"], "board_revision": card["board_revision"],
                 "title": card["board"]["title"], "marks": card["marks"],
+                "condition": card.get("condition"),
                 "changed": card["changed"], "summary": mark_distribution(payload["criteria"], card["marks"]),
             })
         return dict(self.heading(key, revision, payload), criteria=payload["criteria"], cards=cards)
@@ -140,8 +142,13 @@ class Lessons:
             raise ValueError(f"Keep at most {MAX_CARDS} board cards in a lesson.")
         if any(card["board_id"] == board_id and card["board_revision"] == revision for card in cards):
             raise ValueError("This board revision is already included.")
+        # The condition in force when the example was placed is frozen with the
+        # card; later condition switches only affect new comparison runs.
+        condition = parse_condition(edit.get("condition"))
         cards.append({"id": uuid4().hex, "label": label, "board_id": board_id, "board_revision": revision,
-                      "board": board, "marks": {}, "changed": iso_now()})
+                      "board": board, "marks": {},
+                      "condition": condition.public() if condition is not None else None,
+                      "changed": iso_now()})
 
     def mark(self, payload, edit):
         card = self.find_card(payload, edit.get("card"))
